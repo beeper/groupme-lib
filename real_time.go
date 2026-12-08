@@ -43,6 +43,7 @@ type HandlerAll interface {
 	HandleMemberNewNickname
 	HandleMemberNewAvatar
 	HandleMembers
+	HandleMemberRole
 }
 type Handler interface {
 	HandleError(error)
@@ -87,6 +88,10 @@ type HandleMemberNewAvatar interface {
 type HandleMembers interface {
 	//HandleNewMembers returns only partial member with id and nickname; added is false if removing
 	HandleMembers(group ID, members []Member, added bool)
+}
+
+type HandleMemberRole interface {
+	HandleMemberRole(group ID, user ID, role string)
 }
 
 type PushMessage interface {

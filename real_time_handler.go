@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"strings"
 )
 
 // Modern push events describe the reacting user separately from the message
@@ -140,6 +141,29 @@ func init() {
 		for _, h := range r.handlers {
 			if h, ok := h.(HandlerLike); ok {
 				h.HandleLike(msg)
+			}
+		}
+	}
+
+	RealTimeHandlers["group.user_role_update"] = func(r *PushSubscription, channel string, data ...interface{}) {
+		groupID, ok := strings.CutPrefix(channel, groupChannel)
+		if !ok || len(data) == 0 {
+			return
+		}
+		raw, err := json.Marshal(data[0])
+		if err != nil {
+			return
+		}
+		var subject struct {
+			UserID ID     `json:"user_id"`
+			Role   string `json:"role"`
+		}
+		if json.Unmarshal(raw, &subject) != nil || subject.UserID == "" {
+			return
+		}
+		for _, h := range r.handlers {
+			if h, ok := h.(HandleMemberRole); ok {
+				h.HandleMemberRole(ID(groupID), subject.UserID, subject.Role)
 			}
 		}
 	}
