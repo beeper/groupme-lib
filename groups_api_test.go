@@ -65,13 +65,8 @@ func (s *GroupsAPISuite) TestGroupsCreate() {
 }
 
 func (s *GroupsAPISuite) TestGroupsUpdate() {
-	group, err := s.client.UpdateGroup(context.Background(), "1", GroupSettings{
-		"Test",
-		"This is a test group",
-		"www.blank.com/image",
-		true,
-		true,
-	})
+	name := "Test"
+	group, err := s.client.UpdateGroup(context.Background(), "1", GroupUpdate{Name: &name})
 	s.Require().NoError(err)
 	s.Assert().NotZero(group)
 }
