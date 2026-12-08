@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 )
@@ -22,6 +23,19 @@ const (
 	removeMemberEndpoint      = membersEndpointRoot + "/%s/remove"        // POST
 	updateMemberEndpoint      = groupEndpointRoot + "/memberships/update" // POST
 )
+
+var ErrAddMembersPending = errors.New("add members request is still pending")
+
+type AddMembersResult struct {
+	Members []*Member          `json:"members"`
+	Failed  []*AddMemberFailed `json:"failed"`
+}
+
+type AddMemberFailed struct {
+	Code         int         `json:"code"`
+	CodeDetailed json.Number `json:"code_detailed,omitempty"`
+	GUID         string      `json:"guid,omitempty"`
+}
 
 /*/// Add ///*/
 
@@ -97,7 +111,7 @@ Parameters:
 	groupID - required, ID(string)
 	resultID - required, string
 */
-func (c *Client) AddMembersResults(ctx context.Context, groupID ID, resultID string) ([]*Member, error) {
+func (c *Client) AddMembersResults(ctx context.Context, groupID ID, resultID string) (*AddMembersResult, error) {
 	URL := fmt.Sprintf(c.endpointBase+addMembersResultsEndpoint, groupID, resultID)
 
 	httpReq, err := http.NewRequest("GET", URL, nil)
@@ -105,16 +119,18 @@ func (c *Client) AddMembersResults(ctx context.Context, groupID ID, resultID str
 		return nil, err
 	}
 
-	var resp struct {
-		Members []*Member `json:"members"`
-	}
-
+	var resp *AddMembersResult
 	err = c.doWithAuthToken(ctx, httpReq, &resp)
-	if err != nil {
+	var meta *Meta
+	if errors.As(err, &meta) && (meta.Code == http.StatusNoContent || meta.Code == http.StatusServiceUnavailable) {
+		return nil, ErrAddMembersPending
+	} else if err != nil {
 		return nil, err
+	} else if resp == nil {
+		return nil, ErrAddMembersPending
 	}
 
-	return resp.Members, nil
+	return resp, nil
 }
 
 /*/// Remove ///*/

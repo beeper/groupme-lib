@@ -113,6 +113,8 @@ func (c Client) do(ctx context.Context, req *http.Request, i interface{}) error 
 
 	if i == nil {
 		return nil
+	} else if getResp.StatusCode == http.StatusNoContent {
+		return &Meta{Code: HTTPStatusCode(getResp.StatusCode)}
 	}
 
 	readBytes, err = ioutil.ReadAll(getResp.Body)

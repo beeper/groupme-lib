@@ -114,17 +114,18 @@ func (g *Group) String() string {
 
 // Member is a GroupMe group member, returned in JSON API responses
 type Member struct {
-	ID           ID     `json:"id,omitempty"`
-	UserID       ID     `json:"user_id,omitempty"`
-	Nickname     string `json:"nickname,omitempty"`
-	Name         string `json:"name,omitempty"` // Account-wide name; Nickname is per-group.
-	Muted        bool   `json:"muted,omitempty"`
-	ImageURL     string `json:"image_url,omitempty"`
-	AutoKicked   bool   `json:"autokicked,omitempty"`
-	AppInstalled bool   `json:"app_installed,omitempty"`
-	GUID         string `json:"guid,omitempty"`
-	PhoneNumber  string `json:"phone_number,omitempty"` // Only used when searching for the member to add to a group.
-	Email        string `json:"email,omitempty"`        // Only used when searching for the member to add to a group.
+	ID           ID       `json:"id,omitempty"`
+	UserID       ID       `json:"user_id,omitempty"`
+	Nickname     string   `json:"nickname,omitempty"`
+	Name         string   `json:"name,omitempty"` // Account-wide name; Nickname is per-group.
+	Muted        bool     `json:"muted,omitempty"`
+	ImageURL     string   `json:"image_url,omitempty"`
+	AutoKicked   bool     `json:"autokicked,omitempty"`
+	AppInstalled bool     `json:"app_installed,omitempty"`
+	GUID         string   `json:"guid,omitempty"`
+	Roles        []string `json:"roles,omitempty"`
+	PhoneNumber  string   `json:"phone_number,omitempty"` // Only used when searching for the member to add to a group.
+	Email        string   `json:"email,omitempty"`        // Only used when searching for the member to add to a group.
 }
 
 func (m *Member) String() string {
