@@ -61,6 +61,9 @@ type HandlerReaction interface {
 type HandlerMembership interface {
 	HandleJoin(ID)
 }
+type HandlerPinnedChats interface {
+	HandlePinnedChats([]ID)
+}
 
 // Group Handlers
 type HandleGroupTopic interface {

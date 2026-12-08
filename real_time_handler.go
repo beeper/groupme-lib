@@ -107,6 +107,25 @@ func init() {
 
 	}
 
+	RealTimeHandlers["user.pinned_chats"] = func(r *PushSubscription, channel string, data ...interface{}) {
+		raw, err := json.Marshal(data[0])
+		if err != nil {
+			return
+		}
+		var subject pinnedConversations
+		if err := json.Unmarshal(raw, &subject); err != nil {
+			r.reportError(fmt.Errorf("failed to decode GroupMe pinned chats push: %w", err))
+			return
+		} else if subject.PinnedConversationIDs == nil {
+			return
+		}
+		for _, h := range r.handlers {
+			if h, ok := h.(HandlerPinnedChats); ok {
+				h.HandlePinnedChats(subject.PinnedConversationIDs)
+			}
+		}
+	}
+
 	// Chat-channel favorite events contain a complete reaction snapshot next
 	// to the target message, not inside it. Older payloads used message fields.
 	RealTimeHandlers["favorite"] = func(r *PushSubscription, channel string, data ...interface{}) {
