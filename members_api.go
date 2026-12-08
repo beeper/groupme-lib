@@ -32,9 +32,9 @@ type AddMembersResult struct {
 }
 
 type AddMemberFailed struct {
-	Code         int    `json:"code"`
-	CodeDetailed int    `json:"code_detailed,omitempty"`
-	GUID         string `json:"guid,omitempty"`
+	Code         int         `json:"code"`
+	CodeDetailed json.Number `json:"code_detailed,omitempty"`
+	GUID         string      `json:"guid,omitempty"`
 }
 
 /*/// Add ///*/
