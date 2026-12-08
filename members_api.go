@@ -122,7 +122,7 @@ func (c *Client) AddMembersResults(ctx context.Context, groupID ID, resultID str
 	var resp *AddMembersResult
 	err = c.doWithAuthToken(ctx, httpReq, &resp)
 	var meta *Meta
-	if errors.As(err, &meta) && meta.Code == http.StatusServiceUnavailable {
+	if errors.As(err, &meta) && (meta.Code == http.StatusNoContent || meta.Code == http.StatusServiceUnavailable) {
 		return nil, ErrAddMembersPending
 	} else if err != nil {
 		return nil, err
