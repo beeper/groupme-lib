@@ -21,6 +21,7 @@ const (
 	addMembersEndpoint        = membersEndpointRoot + "/add"              // POST
 	addMembersResultsEndpoint = membersEndpointRoot + "/results/%s"       // GET
 	removeMemberEndpoint      = membersEndpointRoot + "/%s/remove"        // POST
+	updateMemberRoleEndpoint  = membersEndpointRoot + "/%s/update"        // POST
 	updateMemberEndpoint      = groupEndpointRoot + "/memberships/update" // POST
 )
 
@@ -195,4 +196,28 @@ func (c *Client) UpdateMember(ctx context.Context, groupID ID, nickname string) 
 	}
 
 	return &resp, nil
+}
+
+func (c *Client) UpdateMemberRole(ctx context.Context, groupID, membershipID ID, role string) (*Member, error) {
+	URL := fmt.Sprintf(c.endpointBase+updateMemberRoleEndpoint, groupID, membershipID)
+
+	jsonBytes, err := json.Marshal(map[string]string{"role": role})
+	if err != nil {
+		return nil, err
+	}
+
+	httpReq, err := http.NewRequest("POST", URL, bytes.NewBuffer(jsonBytes))
+	if err != nil {
+		return nil, err
+	}
+
+	var resp struct {
+		Member Member `json:"member"`
+	}
+	err = c.doWithAuthToken(ctx, httpReq, &resp)
+	if err != nil {
+		return nil, err
+	}
+
+	return &resp.Member, nil
 }
