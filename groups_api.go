@@ -35,7 +35,7 @@ const (
 
 /*//////// Common Request Parameters ////////*/
 
-// GroupSettings is the settings for a group, used by CreateGroup and UpdateGroup
+// GroupSettings is the settings for a group, used by CreateGroup
 type GroupSettings struct {
 	// Required. Primary name of the group. Maximum 140 characters
 	Name string `json:"name"`
@@ -53,6 +53,14 @@ type GroupSettings struct {
 
 func (gss GroupSettings) String() string {
 	return marshal(&gss)
+}
+
+type GroupUpdate struct {
+	Name        *string `json:"name,omitempty"`
+	Description *string `json:"description,omitempty"`
+	ImageURL    *string `json:"image_url,omitempty"`
+	OfficeMode  *bool   `json:"office_mode,omitempty"`
+	Share       *bool   `json:"share,omitempty"`
 }
 
 /*//////// API Requests ////////*/
@@ -239,16 +247,16 @@ func (c *Client) CreateGroup(ctx context.Context, gs GroupSettings) (*Group, err
 /*
 UpdateGroup -
 
-Update a group after creation
+Update a group after creation. Nil fields keep their current values.
 
 Parameters:
 	groupID - required, ID(string)
-	See GroupSettings
+	See GroupUpdate
 */
-func (c *Client) UpdateGroup(ctx context.Context, groupID ID, gs GroupSettings) (*Group, error) {
+func (c *Client) UpdateGroup(ctx context.Context, groupID ID, gu GroupUpdate) (*Group, error) {
 	URL := fmt.Sprintf(c.endpointBase+updateGroupEndpoint, groupID)
 
-	jsonBytes, err := json.Marshal(&gs)
+	jsonBytes, err := json.Marshal(&gu)
 	if err != nil {
 		return nil, err
 	}
