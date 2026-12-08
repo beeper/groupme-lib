@@ -111,7 +111,7 @@ func (c Client) do(ctx context.Context, req *http.Request, i interface{}) error 
 		return &resp.Meta
 	}
 
-	if i == nil {
+	if i == nil || getResp.StatusCode == http.StatusNoContent {
 		return nil
 	}
 
