@@ -2,7 +2,9 @@
 package groupme
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"net/http"
 	"strconv"
 )
@@ -53,6 +55,42 @@ func (c *Client) IndexChats(ctx context.Context, req *IndexChatsQuery) ([]*Chat,
 
 	return resp, nil
 }
+
+const pinnedConversationsEndpoint = "https://api.groupme.com/v4/pinned_conversations"
+
+type pinnedConversations struct {
+	PinnedConversationIDs []ID `json:"pinned_conversation_ids"`
+}
+
+func (c *Client) IndexPinnedConversations(ctx context.Context) ([]ID, error) {
+	httpReq, err := http.NewRequest("GET", pinnedConversationsEndpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+	var resp pinnedConversations
+	err = c.doWithAuthToken(ctx, httpReq, &resp)
+	if err != nil {
+		return nil, err
+	}
+	return resp.PinnedConversationIDs, nil
+}
+
+func (c *Client) UpdatePinnedConversations(ctx context.Context, ids []ID) error {
+	if ids == nil {
+		ids = []ID{}
+	}
+	jsonBytes, err := json.Marshal(&pinnedConversations{PinnedConversationIDs: ids})
+	if err != nil {
+		return err
+	}
+	httpReq, err := http.NewRequest("PUT", pinnedConversationsEndpoint, bytes.NewBuffer(jsonBytes))
+	if err != nil {
+		return err
+	}
+	httpReq.Header.Set("Content-Type", "application/json")
+	return c.doWithAuthToken(ctx, httpReq, nil)
+}
+
 func (c *Client) IndexRelations(ctx context.Context) ([]*User, error) {
 	httpReq, err := http.NewRequest("GET", "https://api.groupme.com/v4"+"/relationships", nil)
 	if err != nil {

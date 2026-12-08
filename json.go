@@ -65,6 +65,7 @@ type Group struct {
 	ParentID      ID            `json:"parent_id,omitempty"`
 	Topic         string        `json:"topic,omitempty"`
 	AvatarURL     string        `json:"avatar_url,omitempty"`
+	MutedUntil    Timestamp     `json:"muted_until,omitempty"`
 }
 
 // GroupMessages is a Group field, only returned in Group JSON API responses

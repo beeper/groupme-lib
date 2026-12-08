@@ -31,6 +31,12 @@ const (
 	changeGroupOwnerEndpoint = groupsEndpointRoot + "/change_owners" // POST
 	indexSubgroupsEndpoint   = groupEndpointRoot + "/subgroups"      // GET
 	showSubgroupEndpoint     = groupEndpointRoot + "/subgroups/%s"   // GET
+	muteSubgroupEndpoint     = showSubgroupEndpoint + "/mute"        // POST
+	unmuteSubgroupEndpoint   = showSubgroupEndpoint + "/unmute"      // POST
+
+	groupMembershipsV2Endpoint = "https://v2.groupme.com/groups/%s/memberships"
+	muteGroupEndpoint          = groupMembershipsV2Endpoint + "/mute"   // POST
+	unmuteGroupEndpoint        = groupMembershipsV2Endpoint + "/unmute" // POST
 )
 
 /*//////// Common Request Parameters ////////*/
@@ -201,6 +207,46 @@ func (c *Client) ShowSubgroup(ctx context.Context, parentID, subgroupID ID) (*Gr
 	}
 
 	return &resp, nil
+}
+
+/*/// Mute ///*/
+
+const MutedForever Timestamp = 253402300800
+
+func (c *Client) MuteGroup(ctx context.Context, groupID ID, minutes *int) error {
+	return c.postMute(ctx, fmt.Sprintf(muteGroupEndpoint, groupID), minutes)
+}
+
+func (c *Client) UnmuteGroup(ctx context.Context, groupID ID) error {
+	return c.postUnmute(ctx, fmt.Sprintf(unmuteGroupEndpoint, groupID))
+}
+
+func (c *Client) MuteSubgroup(ctx context.Context, parentID, subgroupID ID, minutes *int) error {
+	return c.postMute(ctx, fmt.Sprintf(c.endpointBase+muteSubgroupEndpoint, parentID, subgroupID), minutes)
+}
+
+func (c *Client) UnmuteSubgroup(ctx context.Context, parentID, subgroupID ID) error {
+	return c.postUnmute(ctx, fmt.Sprintf(c.endpointBase+unmuteSubgroupEndpoint, parentID, subgroupID))
+}
+
+func (c *Client) postMute(ctx context.Context, URL string, minutes *int) error {
+	jsonBytes, err := json.Marshal(map[string]*int{"duration": minutes})
+	if err != nil {
+		return err
+	}
+	httpReq, err := http.NewRequest("POST", URL, bytes.NewBuffer(jsonBytes))
+	if err != nil {
+		return err
+	}
+	return c.doWithAuthToken(ctx, httpReq, nil)
+}
+
+func (c *Client) postUnmute(ctx context.Context, URL string) error {
+	httpReq, err := http.NewRequest("POST", URL, nil)
+	if err != nil {
+		return err
+	}
+	return c.doWithAuthToken(ctx, httpReq, nil)
 }
 
 /*/// Create ///*/
