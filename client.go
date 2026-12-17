@@ -24,18 +24,37 @@ type Client struct {
 	authorizationToken string
 }
 
-// NewClient creates a new GroupMe API Client
+// NewClient creates a new GroupMe API Client with its own connection pool, so
+// clients for different accounts never share a connection.
 func NewClient(authToken string) *Client {
+	var transport http.RoundTripper
+	if t, ok := http.DefaultTransport.(*http.Transport); ok {
+		transport = t.Clone()
+	}
+	return NewClientWithHTTPClient(authToken, &http.Client{Transport: transport, Timeout: 30 * time.Second})
+}
+
+// NewClientWithHTTPClient creates a new GroupMe API Client that sends its
+// requests through httpClient.
+func NewClientWithHTTPClient(authToken string, httpClient *http.Client) *Client {
 	return &Client{
-		// TODO: enable transport information passing in
-		httpClient:         &http.Client{Timeout: 30 * time.Second},
+		httpClient:         httpClient,
 		endpointBase:       GroupMeAPIBase,
 		authorizationToken: authToken,
 	}
 }
 
-// Close safely shuts down the Client
+// Close safely shuts down the Client. It closes idle connections only when
+// the client has its own transport, never those of http.DefaultTransport.
 func (c *Client) Close() error {
+	switch t := c.httpClient.Transport.(type) {
+	case nil:
+		return nil
+	case *http.Transport:
+		if t == http.DefaultTransport {
+			return nil
+		}
+	}
 	c.httpClient.CloseIdleConnections()
 	return nil
 }
